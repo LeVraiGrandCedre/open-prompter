@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Prompteur</title>
+<style>
+  :root { --fs: 72px; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  #stage { position: fixed; inset: 0; overflow: hidden; touch-action: none; background: #000; }
+  #stage.fade { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 9%, #000 91%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 9%, #000 91%, transparent 100%); }
+  #stage.mh { transform: scaleX(-1); }
+  #stage.mv { transform: scaleY(-1); }
+  #stage.mh.mv { transform: scale(-1, -1); }
+  #scroller { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+  #text { margin: 0 auto; color: #fff; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-weight: 600; line-height: 1.35; font-size: var(--fs); }
+  .l { white-space: pre-wrap; overflow-wrap: break-word; min-height: 1.35em; }
+  .cue { color: #ffd54a; font-size: 0.55em; font-weight: 500; line-height: 2.454545; }
+  .sec { color: #7cc4ff; font-size: 0.5em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; line-height: 2.7; }
+  #band { position: absolute; left: 0; right: 0; top: 35vh; height: calc(var(--fs) * 1.35); background: rgba(255, 255, 255, 0.07); pointer-events: none; }
+  #band::before, #band::after { content: ''; position: absolute; top: 50%; margin-top: -14px; border: 14px solid transparent; }
+  #band::before { left: 0; border-left-color: #ff4d4d; }
+  #band::after { right: 0; border-right-color: #ff4d4d; }
+  #cd { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 700 34vmin/1 -apple-system, "Helvetica Neue", Arial, sans-serif; color: #fff; text-shadow: 0 0 40px rgba(0, 0, 0, 0.9); opacity: 0; transition: opacity 0.12s; pointer-events: none; }
+  #cd.show { opacity: 0.92; }
+  #gear { position: fixed; top: 10px; right: 10px; width: 46px; height: 46px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.12); color: #fff; font-size: 24px; opacity: 0.35; z-index: 10; }
+  #panel { position: fixed; top: 64px; right: 10px; width: 280px; padding: 12px; border-radius: 14px; background: rgba(28, 30, 34, 0.96); color: #eee; font: 15px/1.3 -apple-system, "Helvetica Neue", Arial, sans-serif; z-index: 10; display: none; }
+  #panel.open { display: block; }
+  #panel .row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  #panel .row:last-child { margin-bottom: 0; }
+  #panel .row span { flex: 1; }
+  #panel .row b { min-width: 38px; text-align: center; }
+  #panel button { font: inherit; color: #fff; background: #3a3f48; border: 0; border-radius: 9px; padding: 9px 12px; }
+  #panel .row button.w { flex: 1; }
+  #toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); padding: 8px 18px; border-radius: 99px; background: rgba(255, 255, 255, 0.16); color: #fff; font: 600 18px -apple-system, "Helvetica Neue", Arial, sans-serif; opacity: 0; transition: opacity 0.25s; pointer-events: none; z-index: 10; }
+  #toast.show { opacity: 1; }
+  #dot { position: fixed; left: 10px; bottom: 10px; width: 10px; height: 10px; border-radius: 50%; background: #e33; opacity: 0.6; z-index: 10; }
+  #dot.ok { background: #3ddc84; }
+  .preview #gear, .preview #panel, .preview #toast, .preview #dot { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="scroller"><div id="text"></div></div>
+  <div id="band"></div>
+  <div id="cd"></div>
+</div>
+<button id="gear" aria-label="Réglages">⚙</button>
+<div id="panel">
+  <div class="row"><span>Mots/min</span><button data-a="spd-">−</button><b id="spdv"></b><button data-a="spd+">+</button></div>
+  <div class="row"><span>Taille</span><button data-a="fs-">−</button><b id="fsv"></b><button data-a="fs+">+</button></div>
+  <div class="row"><span>Ligne de lecture</span><button data-a="anc-">−</button><b id="ancv"></b><button data-a="anc+">+</button></div>
+  <div class="row"><button class="w" data-a="mh">Miroir ↔</button><button class="w" data-a="mv">Miroir ↕</button></div>
+  <div class="row"><button class="w" data-a="reset">⏮ Début</button><button class="w" id="fsbtn" data-a="full">Plein écran</button></div>
+</div>
+<div id="toast">Connexion...</div>
+<div id="dot"></div>
+<script>
+(function () {
+  'use strict';
+  var clientId = Math.random().toString(36).slice(2);
+  var $ = function (id) { return document.getElementById(id); };
+  var stage = $('stage'), scroller = $('scroller'), box = $('text'), band = $('band'), cd = $('cd'), toast = $('toast');
+  var PREVIEW = location.search.indexOf('preview=1') !== -1;
+  var state = null, pos = 0, maxPos = 0, last = 0, toastTimer = null, padTop = 0;
+  var ready = false, repTimer = null, lastRep = 0, lastRatio = -1, lastLen = -1;
+  var cdEnd = 0, prevPlaying = false;
+  var words = 0, vel = 0; // mots dits dans le texte ; vitesse reelle lissee (mots par minute)
+  var LAYOUT_KEYS = ['text', 'fontSize', 'width', 'mirrorH', 'mirrorV', 'anchor', 'fade'];
+  if (PREVIEW) document.body.className = 'preview';
+
+  // ---------------------------------------------------------------- echanges avec le serveur
+  function post(patch) {
+    if (PREVIEW) return;
+    var body = Object.assign({}, patch, { from: clientId });
+    fetch('/api/state', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(function () {});
+  }
+
+  function set(patch) {
+    for (var k in patch) state[k] = patch[k];
+    post(patch);
+    onChange(patch);
+  }
+
+  function showToast(msg) {
+    if (PREVIEW) return;
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 900);
+  }
+
+  // ---------------------------------------------------------------- texte et mise en page
+  function countWords(text) {
+    var n = 0;
+    text.split(/\r?\n/).forEach(function (l) {
+      if (/^\s*##/.test(l) || /^\s*\[.*\]\s*$/.test(l)) return;
+      var m = l.match(/\S+/g);
+      if (m) n += m.length;
+    });
+    return n;
+  }
+
+  function renderText() {
+    words = countWords(state.text);
+    box.textContent = '';
+    var frag = document.createDocumentFragment();
+    state.text.split(/\r?\n/).forEach(function (line) {
+      var div = document.createElement('div');
+      var sec = /^\s*##\s*(.*?)\s*$/.exec(line);
+      if (sec) {
+        div.className = 'l sec';
+        div.textContent = sec[1];
+      } else {
+        div.className = /^\s*\[.*\]\s*$/.test(line) ? 'l cue' : 'l';
+        div.textContent = line;
+      }
+      frag.appendChild(div);
+    });
+    box.appendChild(frag);
+  }
+
+  function draw() {
+    scroller.style.transform = 'translate3d(0,' + (-pos) + 'px,0)';
+    report();
+  }
+
+  function layout(keepRatio) {
+    var ratio = maxPos > 0 ? pos / maxPos : 0;
+    stage.className = (PREVIEW ? '' : (state.mirrorH ? 'mh ' : '') + (state.mirrorV ? 'mv ' : '')) + (state.fade ? 'fade' : '');
+    document.documentElement.style.setProperty('--fs', state.fontSize + 'px');
+    var H = stage.clientHeight;
+    padTop = Math.round(H * state.anchor / 100);
+    box.style.width = state.width + '%';
+    box.style.paddingTop = padTop + 'px';
+    box.style.paddingBottom = (H - padTop) + 'px';
+    band.style.top = padTop + 'px';
+    maxPos = Math.max(0, scroller.offsetHeight - H);
+    pos = keepRatio ? ratio * maxPos : Math.min(pos, maxPos);
+    draw();
+    $('spdv').textContent = state.speed;
+    $('fsv').textContent = state.fontSize;
+    $('ancv').textContent = state.anchor + ' %';
+    if (PREVIEW && window.parent !== window) window.parent.postMessage({ prompteur: 'metrics', scrollLen: Math.round(maxPos) }, location.origin);
+  }
+
+  function clampPos() {
+    if (pos < 0) pos = 0;
+    if (pos > maxPos) pos = maxPos;
+  }
+
+  // ligne affichee au niveau de la bande de lecture
+  function currentLine() {
+    var kids = box.children, target = pos + padTop + 1, lo = 0, hi = kids.length - 1;
+    while (lo < hi) {
+      var mid = (lo + hi + 1) >> 1;
+      if (kids[mid].offsetTop <= target) lo = mid; else hi = mid - 1;
+    }
+    return lo;
+  }
+
+  // remonte la position et la longueur du texte au serveur (4 fois par seconde au plus)
+  function report() {
+    if (PREVIEW || !ready || !state) return;
+    var ratio = maxPos > 0 ? pos / maxPos : 0;
+    if (Math.abs(ratio - lastRatio) < 0.0005 && Math.round(maxPos) === lastLen) return;
+    var now = Date.now();
+    if (now - lastRep < 250) {
+      if (!repTimer) repTimer = setTimeout(function () { repTimer = null; report(); }, 250 - (now - lastRep));
+      return;
+    }
+    lastRep = now;
+    lastRatio = ratio;
+    lastLen = Math.round(maxPos);
+    post({ progress: ratio, line: currentLine(), scrollLen: lastLen });
+  }
+
+  // ---------------------------------------------------------------- compte a rebours
+  function beginCountdown() {
+    if (state.countdown > 0) cdEnd = performance.now() + state.countdown * 1000;
+  }
+
+  function onChange(d) {
+    if ('text' in d) renderText();
+    var relayout = false;
+    for (var i = 0; i < LAYOUT_KEYS.length; i++) if (LAYOUT_KEYS[i] in d) relayout = true;
+    if (relayout) layout('fontSize' in d || 'width' in d);
+    if ('speed' in d) $('spdv').textContent = state.speed;
+    if ('playing' in d) {
+      if (state.playing && !prevPlaying) { beginCountdown(); vel = 0; }
+      if (!state.playing) { cdEnd = 0; vel = 0; cd.classList.remove('show'); }
+      prevPlaying = state.playing;
+      showToast(state.playing ? (cdEnd ? '▶ Départ' : '▶ Lecture') : '⏸ Pause');
+    }
+  }
+
+  // ---------------------------------------------------------------- synchro serveur
+  var es = new EventSource('/events?role=' + (PREVIEW ? 'preview' : 'prompter'));
+  es.onopen = function () { $('dot').classList.add('ok'); };
+  es.onerror = function () { $('dot').classList.remove('ok'); };
+  es.addEventListener('state', function (ev) {
+    var d = JSON.parse(ev.data);
+    if (d.from === clientId) return;
+    if (!state) {
+      state = d;
+      prevPlaying = !!state.playing;
+      renderText();
+      layout(false);
+      pos = (state.progress || 0) * maxPos;
+      clampPos();
+      ready = true;
+      draw();
+      toast.classList.remove('show');
+      last = performance.now();
+      requestAnimationFrame(tick);
+      return;
+    }
+    var reset = 'resetId' in d && d.resetId !== state.resetId;
+    var textSame = 'text' in d && d.text === state.text;
+    for (var k in d) state[k] = d[k];
+    if (textSame) delete d.text;
+    if (reset) { pos = 0; draw(); showToast('⏮ Début'); }
+    onChange(d);
+    var moved = false;
+    if ('seek' in d) { pos = d.seek * maxPos; moved = true; }
+    if ('seekLine' in d) {
+      var el = box.children[Math.min(d.seekLine, box.children.length - 1)];
+      if (el) pos = el.offsetTop - padTop;
+      moved = true;
+    }
+    if ('nudge' in d) { pos += d.nudge * state.fontSize * 1.35; moved = true; }
+    if (PREVIEW && 'progress' in d) { pos = d.progress * maxPos; moved = true; }
+    if (moved) { clampPos(); draw(); }
+  });
+
+  // ---------------------------------------------------------------- defilement
+  function tick(t) {
+    var dt = Math.min(0.1, (t - last) / 1000);
+    last = t;
+    if (state) {
+      if (cdEnd) {
+        if (t < cdEnd) {
+          var n = String(Math.ceil((cdEnd - t) / 1000));
+          if (cd.textContent !== n) cd.textContent = n;
+          cd.classList.add('show');
+        } else {
+          cdEnd = 0;
+          cd.classList.remove('show');
+        }
+      } else if (state.playing) {
+        if (maxPos > 0 && words > 0) {
+          // la vitesse demandee est en mots par minute ; la vitesse reelle la rejoint en douceur
+          vel += (state.speed * (state.boost || 1) - vel) * (1 - Math.exp(-dt / 0.35));
+          pos += (vel / 60 / words) * maxPos * dt;
+          if (pos >= maxPos) {
+            pos = maxPos;
+            if (!PREVIEW) set({ playing: false });
+          }
+          draw();
+        } else if (!PREVIEW) {
+          set({ playing: false });
+        }
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // ---------------------------------------------------------------- tactile : tap = lecture/pause, glisser = defilement manuel
+  var down = null;
+  stage.addEventListener('pointerdown', function (e) {
+    if (!state || PREVIEW) return;
+    keepAwake();
+    down = { sy: e.clientY, y: e.clientY, moved: false };
+    try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  stage.addEventListener('pointermove', function (e) {
+    if (!down) return;
+    if (!down.moved && Math.abs(e.clientY - down.sy) < 8) return;
+    down.moved = true;
+    var dy = e.clientY - down.y;
+    down.y = e.clientY;
+    pos += state.mirrorV ? dy : -dy;
+    clampPos();
+    draw();
+  });
+  stage.addEventListener('pointerup', function () {
+    if (down && !down.moved && state) set({ playing: !state.playing });
+    down = null;
+  });
+  stage.addEventListener('pointercancel', function () { down = null; });
+  stage.addEventListener('wheel', function (e) {
+    if (PREVIEW) return;
+    e.preventDefault();
+    pos += e.deltaY;
+    clampPos();
+    draw();
+  }, { passive: false });
+
+  // ---------------------------------------------------------------- clavier (utile pour tester sur un ordinateur)
+  document.addEventListener('keydown', function (e) {
+    if (!state || PREVIEW) return;
+    if (e.code === 'Space') { e.preventDefault(); set({ playing: !state.playing }); }
+    else if (e.key === 'ArrowUp') set({ speed: Math.min(400, state.speed + 5) });
+    else if (e.key === 'ArrowDown') set({ speed: Math.max(40, state.speed - 5) });
+    else if (e.key === 'Home') action('reset');
+  });
+
+  // ---------------------------------------------------------------- panneau de reglages
+  function action(a) {
+    if (!state) return;
+    if (a === 'spd+') set({ speed: Math.min(400, state.speed + 5) });
+    else if (a === 'spd-') set({ speed: Math.max(40, state.speed - 5) });
+    else if (a === 'fs+') set({ fontSize: Math.min(300, state.fontSize + 4) });
+    else if (a === 'fs-') set({ fontSize: Math.max(20, state.fontSize - 4) });
+    else if (a === 'anc+') set({ anchor: Math.min(60, state.anchor + 5) });
+    else if (a === 'anc-') set({ anchor: Math.max(10, state.anchor - 5) });
+    else if (a === 'mh') set({ mirrorH: !state.mirrorH });
+    else if (a === 'mv') set({ mirrorV: !state.mirrorV });
+    else if (a === 'reset') { pos = 0; draw(); post({ reset: true }); showToast('⏮ Début'); }
+    else if (a === 'full') toggleFullscreen();
+  }
+
+  var root = document.documentElement;
+  var reqFs = root.requestFullscreen || root.webkitRequestFullscreen;
+  if (!reqFs) $('fsbtn').style.display = 'none';
+  function toggleFullscreen() {
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (reqFs) {
+      reqFs.call(root);
+    }
+  }
+
+  $('gear').addEventListener('click', function () { $('panel').classList.toggle('open'); });
+  $('panel').addEventListener('click', function (e) {
+    var a = e.target.getAttribute && e.target.getAttribute('data-a');
+    if (a) action(a);
+  });
+
+  window.addEventListener('resize', function () { if (state) layout(true); });
+
+  // ---------------------------------------------------------------- ecran qui reste allume (si le navigateur le permet)
+  function keepAwake() {
+    if (PREVIEW || !('wakeLock' in navigator)) return;
+    navigator.wakeLock.request('screen').catch(function () {});
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) keepAwake(); });
+})();
+</script>
+</body>
+</html>

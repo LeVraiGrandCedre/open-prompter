@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompteur : poste maître</title>
+<style>
+  :root { --bg:#101215; --panel:#171a1f; --card:#1f2329; --line:#2b3037; --txt:#e9ebee; --mut:#98a0aa; --acc:#4f9dff; --ok:#3ddc84; --warn:#ffb020; --bad:#ff6b6b; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--txt); font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  h1 { font-size: 16px; margin: 0 6px 0 0; font-weight: 700; letter-spacing: .02em; }
+  .pill { font-size: 12.5px; padding: 3px 10px; border-radius: 99px; background: var(--card); color: var(--mut); border: 1px solid var(--line); white-space: nowrap; }
+  .pill.ok { color: var(--ok); border-color: rgba(61,220,132,.35); }
+  .pill.bad { color: var(--bad); border-color: rgba(255,107,107,.4); }
+  .grow { flex: 1; }
+  .mut { color: var(--mut); font-size: 13px; }
+  #urls a { color: var(--acc); font-size: 13px; margin-left: 10px; text-decoration: none; }
+  #urls a:hover { text-decoration: underline; }
+  main { flex: 1; display: flex; min-height: 0; }
+  .edit { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  textarea { flex: 1; resize: none; border: 0; outline: 0; padding: 22px 28px; background: var(--bg); color: var(--txt); font: 20px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; tab-size: 4; }
+  .foot { display: flex; gap: 14px; align-items: center; padding: 7px 28px; border-top: 1px solid var(--line); background: var(--panel); font-size: 12.5px; color: var(--mut); }
+  .foot b { color: var(--txt); font-weight: 600; }
+  aside { width: 330px; padding: 14px; background: var(--panel); border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 11px; }
+  .card h2 { margin: 0; font-size: 11.5px; font-weight: 650; text-transform: uppercase; letter-spacing: .09em; color: var(--mut); }
+  button, select { font: inherit; color: var(--txt); background: #2a2f37; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; cursor: pointer; }
+  button:hover, select:hover { background: #343a44; }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+  button.big { font-size: 18px; font-weight: 700; padding: 15px; background: var(--acc); border-color: var(--acc); color: #06121f; }
+  button.big:hover { background: #6cb0ff; }
+  button.big.on { background: var(--warn); border-color: var(--warn); }
+  button.small { font-size: 13px; padding: 9px 8px; touch-action: none; user-select: none; }
+  select:disabled { opacity: .55; cursor: default; }
+  button.small.on { background: var(--acc); border-color: var(--acc); color: #06121f; }
+  .row2 { display: flex; gap: 8px; }
+  .row2 > * { flex: 1; min-width: 0; }
+  .pv { position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 10px; background: #000; border: 1px solid var(--line); flex: none; }
+  .pv iframe { position: absolute; left: 0; top: 0; width: 1024px; height: 768px; border: 0; transform-origin: 0 0; }
+  .pv .cover { position: absolute; inset: 0; cursor: pointer; }
+  label.rng { display: block; font-size: 13px; color: var(--mut); }
+  label.rng b { float: right; color: var(--txt); font-weight: 600; }
+  input[type=range] { width: 100%; margin: 8px 0 0; accent-color: var(--acc); }
+  label.check { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 14px; }
+  label.check input { width: 17px; height: 17px; accent-color: var(--acc); }
+  label.sel { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--mut); }
+  label.sel select { padding: 6px 10px; }
+  .time { display: flex; justify-content: space-between; font-size: 13px; color: var(--mut); font-variant-numeric: tabular-nums; }
+  .time b { color: var(--txt); font-weight: 600; }
+  details { font-size: 13px; color: var(--mut); }
+  details summary { cursor: pointer; color: var(--txt); }
+  details p { margin: 8px 0 0; }
+  code { background: #2a2f37; padding: 1px 5px; border-radius: 4px; font-size: 12px; color: var(--txt); }
+  @media (max-width: 860px) { main { flex-direction: column; } aside { width: auto; border-left: 0; border-top: 1px solid var(--line); } textarea { min-height: 40vh; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Prompteur</h1>
+  <span id="status" class="pill">Connexion...</span>
+  <span id="tabs" class="pill">Aucune tablette connectée</span>
+  <span class="grow"></span>
+  <span class="mut">Adresse de la tablette :</span><span id="urls"></span>
+</header>
+<main>
+  <div class="edit">
+    <textarea id="text" placeholder="Écris ou colle ton texte ici..." spellcheck="true"></textarea>
+    <div class="foot">
+      <span><b id="wc">0</b> mots</span>
+      <span><b id="lc">0</b> lignes</span>
+      <span>Durée à cette vitesse : <b id="dur">...</b></span>
+      <span class="grow"></span>
+      <span id="saved">Enregistré</span>
+    </div>
+  </div>
+  <aside>
+    <div class="card">
+      <h2>Retour tablette</h2>
+      <div class="pv" id="pvbox"><iframe id="pv" src="/prompter?preview=1" tabindex="-1"></iframe><div class="cover" id="pvcover" title="Clic : lecture/pause. Molette : défiler"></div></div>
+      <button id="play" class="big">▶ Lecture</button>
+      <div class="row2"><button id="up" class="small">▲ Reculer</button><button id="down" class="small">▼ Avancer</button></div>
+      <label class="rng">Position <b id="posv">Ligne 1</b><input type="range" id="pos" min="0" max="1000" step="1" value="0"></label>
+      <div class="time"><span>Reste <b id="rest">...</b></span><span>Total <b id="tot">...</b></span></div>
+      <select id="sections" disabled><option>Aucune section</option></select>
+      <div class="row2"><button id="gotoLine" class="small">Aller à la ligne du curseur</button><button id="reset" class="small">⏮ Début</button></div>
+    </div>
+    <div class="card">
+      <h2>Affichage</h2>
+      <label class="rng">Vitesse (mots par minute) <b id="speedv"></b><input type="range" id="speed" min="40" max="400" step="1"></label>
+      <div class="row2" id="presets"></div>
+      <div class="row2"><button id="brake" class="small">◀ Ralentir</button><button id="boost" class="small">Accélérer ▶</button></div>
+      <label class="rng">Taille du texte <b id="sizev"></b><input type="range" id="size" min="24" max="200" step="2"></label>
+      <label class="rng">Largeur du texte <b id="widthv"></b><input type="range" id="width" min="40" max="100" step="1"></label>
+      <label class="rng">Ligne de lecture <b id="anchorv"></b><input type="range" id="anchor" min="10" max="60" step="1"></label>
+      <label class="sel">Compte à rebours
+        <select id="countdown"><option value="0">Aucun</option><option value="3">3 s</option><option value="5">5 s</option><option value="10">10 s</option></select>
+      </label>
+      <label class="check"><input type="checkbox" id="mh"> Miroir horizontal</label>
+      <label class="check"><input type="checkbox" id="mv"> Miroir vertical</label>
+      <label class="check"><input type="checkbox" id="fade"> Fondu en haut et en bas</label>
+    </div>
+    <details class="card">
+      <summary>Raccourcis et écriture</summary>
+      <p><code>Cmd</code>/<code>Ctrl</code>+<code>Entrée</code> ou <code>Espace</code> (hors du texte) : lecture/pause.</p>
+      <p><code>↑</code>/<code>↓</code> : vitesse de 5 mots/min (avec <code>Maj</code> : 20). Dans le texte, ajouter <code>Alt</code>.</p>
+      <p>Maintenir <code>→</code> accélère de 40 %, maintenir <code>←</code> ralentit de 40 % : la vitesse revient au relâchement.</p>
+      <p><code>1</code> à <code>4</code> : vitesses mémorisées (<code>Maj</code> + chiffre pour mémoriser). <code>Début</code> : retour au début. <code>Page ↑</code>/<code>↓</code> : quatre lignes.</p>
+      <p>Une ligne <code>[entre crochets]</code> s'affiche en jaune et plus petit : pour les indications.</p>
+      <p>Une ligne <code>## Titre</code> devient une section : elle s'affiche en bleu sur la tablette et apparaît dans la liste ci-dessus.</p>
+      <p>Aperçu : clic = lecture/pause, molette = défiler. Il reproduit la tablette, sans le miroir. La position et le temps restant viennent de la tablette connectée.</p>
+    </details>
+  </aside>
+</main>
+<script>
+(function () {
+  'use strict';
+  var clientId = Math.random().toString(36).slice(2);
+  var state = {};
+  var $ = function (id) { return document.getElementById(id); };
+  var ta = $('text'), playBtn = $('play');
+  var pending = {}, timer = null, dragging = false;
+  var online = false, sendError = false, tablets = 0, previewLen = 0;
+
+  // ---------------------------------------------------------------- envoi
+  function renderStatus() {
+    var el = $('status');
+    if (sendError) { el.textContent = "Erreur d'envoi"; el.className = 'pill bad'; }
+    else if (online) { el.textContent = 'Connecté'; el.className = 'pill ok'; }
+    else { el.textContent = 'Connexion perdue'; el.className = 'pill bad'; }
+  }
+
+  function flush() {
+    timer = null;
+    var body = pending;
+    pending = {};
+    body.from = clientId;
+    fetch('/api/state', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) {
+        if (!r.ok) throw new Error(String(r.status));
+        $('saved').textContent = 'Enregistré';
+        if (sendError) { sendError = false; renderStatus(); }
+      })
+      .catch(function () { sendError = true; renderStatus(); });
+  }
+
+  function queue(patch) {
+    for (var k in patch) {
+      if (k !== 'reset' && k !== 'seek' && k !== 'seekLine' && k !== 'nudge') state[k] = patch[k];
+      if (k === 'nudge') pending.nudge = Math.max(-500, Math.min(500, (pending.nudge || 0) + patch.nudge));
+      else pending[k] = patch[k];
+    }
+    if (patch.text !== undefined) $('saved').textContent = 'Envoi...';
+    if (!timer) timer = setTimeout(flush, 80);
+  }
+
+  // ---------------------------------------------------------------- affichage
+  function fmt(s) {
+    s = Math.max(0, Math.round(s));
+    var m = Math.floor(s / 60), r = s % 60;
+    return m + ':' + (r < 10 ? '0' : '') + r;
+  }
+
+  // mots reellement dits : les sections (## ...) et les indications [...] ne comptent pas
+  function spokenWords(text) {
+    var n = 0;
+    text.split('\n').forEach(function (l) {
+      if (/^\s*##/.test(l) || /^\s*\[.*\]\s*$/.test(l)) return;
+      var m = l.match(/\S+/g);
+      if (m) n += m.length;
+    });
+    return n;
+  }
+
+  function updateInfo() {
+    var lines = ta.value.split('\n').length;
+    var words = (ta.value.trim().match(/\S+/g) || []).length;
+    $('wc').textContent = words;
+    $('lc').textContent = lines;
+    $('posv').textContent = 'Ligne ' + Math.min((state.line || 0) + 1, lines) + ' / ' + lines;
+    // longueur de defilement : celle de la tablette si elle est la, sinon celle de l'apercu
+    var spoken = spokenWords(ta.value);
+    if (spoken > 0) {
+      var total = spoken / (state.speed || 150) * 60;
+      $('tot').textContent = fmt(total);
+      $('dur').textContent = fmt(total);
+      $('rest').textContent = fmt((1 - (state.progress || 0)) * total);
+    } else {
+      $("tot").textContent = $("dur").textContent = $("rest").textContent = "...";
+    }
+  }
+
+  function applyUI(d) {
+    if ('text' in d && ta.value !== d.text) {
+      var focused = document.activeElement === ta;
+      var s = ta.selectionStart, e = ta.selectionEnd;
+      ta.value = d.text;
+      if (focused) ta.setSelectionRange(Math.min(s, d.text.length), Math.min(e, d.text.length));
+    }
+    if ('text' in d) rebuildSections();
+    if ('playing' in d) {
+      playBtn.textContent = d.playing ? '⏸ Pause' : '▶ Lecture';
+      playBtn.classList.toggle('on', d.playing);
+    }
+    if ('speed' in d) { $('speed').value = d.speed; $('speedv').textContent = d.speed; }
+    if ('fontSize' in d) { $('size').value = d.fontSize; $('sizev').textContent = d.fontSize; }
+    if ('width' in d) { $('width').value = d.width; $('widthv').textContent = d.width + ' %'; }
+    if ('anchor' in d) { $('anchor').value = d.anchor; $('anchorv').textContent = d.anchor + ' %'; }
+    if ('countdown' in d) $('countdown').value = String(d.countdown);
+    if ('mirrorH' in d) $('mh').checked = d.mirrorH;
+    if ('mirrorV' in d) $('mv').checked = d.mirrorV;
+    if ('fade' in d) $('fade').checked = d.fade;
+    if ('progress' in d && !dragging) $('pos').value = Math.round(d.progress * 1000);
+    updateInfo();
+  }
+
+  // ---------------------------------------------------------------- sections (## Titre)
+  var secTimer = null;
+  function rebuildSections() {
+    clearTimeout(secTimer);
+    secTimer = setTimeout(function () {
+      var sel = $('sections'), found = [];
+      ta.value.split('\n').forEach(function (l, i) {
+        var m = /^\s*##\s*(.+?)\s*$/.exec(l);
+        if (m) found.push([i, m[1]]);
+      });
+      sel.textContent = '';
+      var first = document.createElement('option');
+      first.textContent = found.length ? 'Aller à une section...' : 'Aucune section (## Titre)';
+      sel.appendChild(first);
+      found.forEach(function (f) {
+        var o = document.createElement('option');
+        o.value = String(f[0]);
+        o.textContent = f[1];
+        sel.appendChild(o);
+      });
+      sel.disabled = !found.length;
+    }, 200);
+  }
+
+  // ---------------------------------------------------------------- commandes
+  ta.addEventListener('input', function () { queue({ text: ta.value }); rebuildSections(); updateInfo(); });
+  playBtn.onclick = function () { queue({ playing: !state.playing }); applyUI({ playing: state.playing }); };
+  $('reset').onclick = function () { queue({ reset: true }); };
+
+  var posEl = $('pos');
+  posEl.addEventListener('pointerdown', function () { dragging = true; });
+  window.addEventListener('pointerup', function () { dragging = false; });
+  window.addEventListener('pointercancel', function () { dragging = false; });
+  posEl.oninput = function () { queue({ seek: +posEl.value / 1000 }); };
+
+  function holdButton(el, dir) {
+    var t1 = null, t2 = null;
+    function stop() { clearTimeout(t1); clearInterval(t2); t1 = t2 = null; }
+    el.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      queue({ nudge: dir });
+      t1 = setTimeout(function () { t2 = setInterval(function () { queue({ nudge: dir * 0.4 }); }, 50); }, 350);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (n) { el.addEventListener(n, stop); });
+  }
+  holdButton($('up'), -1);
+  holdButton($('down'), 1);
+
+  $('gotoLine').onclick = function () {
+    queue({ seekLine: ta.value.substr(0, ta.selectionStart).split('\n').length - 1 });
+  };
+  $('sections').onchange = function () {
+    if (this.value !== '' && this.selectedIndex > 0) queue({ seekLine: +this.value });
+    this.selectedIndex = 0;
+    this.blur();
+  };
+
+  $('speed').oninput = function () { var v = +this.value; $('speedv').textContent = v; queue({ speed: v }); updateInfo(); };
+
+  // vitesses memorisees : clic = rappel, appui long ou Maj + clic = memoriser la vitesse actuelle
+  var presets = [110, 140, 170, 210];
+  try { var sp = JSON.parse(localStorage.getItem('prompteur.presets') || 'null'); if (Array.isArray(sp) && sp.length === 4) presets = sp; } catch (_) {}
+  function setSpeed(v) { v = Math.max(40, Math.min(400, Math.round(v))); applyUI({ speed: v }); queue({ speed: v }); }
+  function storePreset(i) {
+    presets[i] = state.speed || 150;
+    try { localStorage.setItem('prompteur.presets', JSON.stringify(presets)); } catch (_) {}
+    $('presets').children[i].textContent = presets[i];
+  }
+  presets.forEach(function (v, i) {
+    var b = document.createElement('button');
+    b.className = 'small';
+    b.textContent = v;
+    b.title = 'Clic : rappeler. Appui long ou Maj + clic : memoriser la vitesse actuelle.';
+    var t = null, long = false;
+    b.addEventListener('pointerdown', function () { long = false; t = setTimeout(function () { long = true; storePreset(i); }, 600); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (n) { b.addEventListener(n, function () { clearTimeout(t); }); });
+    b.addEventListener('click', function (e) { if (long) return; if (e.shiftKey) storePreset(i); else setSpeed(presets[i]); });
+    $('presets').appendChild(b);
+  });
+
+  // acceleration ou frein momentane : on maintient, la vitesse revient au relachement
+  var boostVal = 1;
+  function setBoost(b) {
+    if (b === boostVal) return;
+    boostVal = b;
+    queue({ boost: b });
+    $('boost').classList.toggle('on', b > 1);
+    $('brake').classList.toggle('on', b < 1);
+  }
+  [['boost', 1.4], ['brake', 0.6]].forEach(function (x) {
+    var el = $(x[0]);
+    el.addEventListener('pointerdown', function (e) { e.preventDefault(); setBoost(x[1]); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (n) { el.addEventListener(n, function () { setBoost(1); }); });
+  });
+  window.addEventListener('blur', function () { setBoost(1); });
+  $('size').oninput = function () { var v = +this.value; $('sizev').textContent = v; queue({ fontSize: v }); updateInfo(); };
+  $('width').oninput = function () { var v = +this.value; $('widthv').textContent = v + ' %'; queue({ width: v }); };
+  $('anchor').oninput = function () { var v = +this.value; $('anchorv').textContent = v + ' %'; queue({ anchor: v }); };
+  $('countdown').onchange = function () { queue({ countdown: +this.value }); this.blur(); };
+  $('mh').onchange = function () { queue({ mirrorH: this.checked }); };
+  $('mv').onchange = function () { queue({ mirrorV: this.checked }); };
+  $('fade').onchange = function () { queue({ fade: this.checked }); };
+
+  // les boutons rendent le focus : la barre d'espace reste disponible pour lecture/pause
+  document.querySelector('aside').addEventListener('click', function (e) {
+    if (e.target.tagName === 'BUTTON') e.target.blur();
+  });
+
+  // ---------------------------------------------------------------- apercu de la tablette
+  var pvbox = $('pvbox'), pv = $('pv');
+  function fitPreview() { pv.style.transform = 'scale(' + (pvbox.clientWidth / 1024) + ')'; }
+  fitPreview();
+  window.addEventListener('resize', fitPreview);
+  $('pvcover').onclick = function () { playBtn.click(); };
+  $('pvcover').addEventListener('wheel', function (e) {
+    e.preventDefault();
+    queue({ nudge: e.deltaY / 50 });
+  }, { passive: false });
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin || !e.data || e.data.prompteur !== 'metrics') return;
+    previewLen = +e.data.scrollLen || 0;
+    updateInfo();
+  });
+
+  // ---------------------------------------------------------------- clavier
+  function changeSpeed(delta) { setSpeed((state.speed || 150) + delta); }
+  function typingTarget(t) {
+    if (!t || !t.tagName) return false;
+    if (t.tagName === 'TEXTAREA') return true;
+    if (t.tagName === 'INPUT') return ['range', 'checkbox', 'button'].indexOf(t.type) === -1;
+    return false;
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.target && e.target.tagName === 'SELECT') return;
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); playBtn.click(); return; }
+    if (e.metaKey || e.ctrlKey) return;
+    var typing = typingTarget(e.target);
+    if (typing && !e.altKey) return;
+    var step = e.shiftKey ? 20 : 5;
+    if (e.key === 'ArrowUp') { e.preventDefault(); changeSpeed(step); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); changeSpeed(-step); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); setBoost(1.4); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); setBoost(0.6); }
+    else if (e.key === 'Home' && (e.altKey || !typing)) { e.preventDefault(); queue({ reset: true }); }
+    else if (!typing) {
+      if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) playBtn.click(); }
+      else if (e.key === 'PageUp') { e.preventDefault(); queue({ nudge: -4 }); }
+      else if (e.key === 'PageDown') { e.preventDefault(); queue({ nudge: 4 }); }
+      else if (/^Digit[1-4]$/.test(e.code)) {
+        e.preventDefault();
+        var i = +e.code.slice(5) - 1;
+        if (e.shiftKey) storePreset(i); else setSpeed(presets[i]);
+      }
+    }
+  });
+  document.addEventListener('keyup', function (e) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') setBoost(1); });
+
+  // ---------------------------------------------------------------- temps reel
+  var es = new EventSource('/events?role=editor');
+  es.onopen = function () { online = true; renderStatus(); };
+  es.onerror = function () { online = false; renderStatus(); };
+  es.addEventListener('state', function (ev) {
+    var d = JSON.parse(ev.data);
+    if (d.from === clientId) return;
+    for (var k in d) state[k] = d[k];
+    applyUI(d);
+  });
+  es.addEventListener('presence', function (ev) {
+    tablets = JSON.parse(ev.data).prompters;
+    var el = $('tabs');
+    if (tablets > 0) {
+      el.textContent = tablets + (tablets > 1 ? ' tablettes connectées' : ' tablette connectée');
+      el.className = 'pill ok';
+    } else {
+      el.textContent = 'Aucune tablette connectée';
+      el.className = 'pill';
+    }
+    updateInfo();
+  });
+
+  fetch('/api/info').then(function (r) { return r.json(); }).then(function (info) {
+    var box = $('urls');
+    (info.prompter || []).forEach(function (u) {
+      var a = document.createElement('a');
+      a.href = u;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = u.replace(/\?pin=.*/, '');
+      box.appendChild(a);
+    });
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>

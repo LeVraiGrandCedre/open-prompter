@@ -1,0 +1,5 @@
+prompteur-etat.json
+prompteur-etat.json.tmp
+__pycache__/
+*.pyc
+.DS_Store
