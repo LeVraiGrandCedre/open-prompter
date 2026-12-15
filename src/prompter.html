@@ -19,27 +19,27 @@
   #scroller { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
   #text { margin: 0 auto; color: #fff; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-weight: 600; line-height: 1.35; font-size: var(--fs); }
   .l { white-space: pre-wrap; overflow-wrap: break-word; min-height: 1.35em; }
-  .cue { color: #ffd54a; font-size: 0.55em; font-weight: 500; line-height: 2.454545; }
-  .sec { color: #7cc4ff; font-size: 0.5em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; line-height: 2.7; }
+  .cue { color: #e0583a; font-size: 0.55em; font-weight: 500; line-height: 2.454545; }
+  .sec { color: #a3a6ad; font-size: 0.5em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; line-height: 2.7; }
   #band { position: absolute; left: 0; right: 0; top: 35vh; height: calc(var(--fs) * 1.35); background: rgba(255, 255, 255, 0.07); pointer-events: none; }
   #band::before, #band::after { content: ''; position: absolute; top: 50%; margin-top: -14px; border: 14px solid transparent; }
-  #band::before { left: 0; border-left-color: #ff4d4d; }
-  #band::after { right: 0; border-right-color: #ff4d4d; }
+  #band::before { left: 0; border-left-color: #e0583a; }
+  #band::after { right: 0; border-right-color: #e0583a; }
   #cd { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 700 34vmin/1 -apple-system, "Helvetica Neue", Arial, sans-serif; color: #fff; text-shadow: 0 0 40px rgba(0, 0, 0, 0.9); opacity: 0; transition: opacity 0.12s; pointer-events: none; }
   #cd.show { opacity: 0.92; }
   #gear { position: fixed; top: 10px; right: 10px; width: 46px; height: 46px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.12); color: #fff; font-size: 24px; opacity: 0.35; z-index: 10; }
-  #panel { position: fixed; top: 64px; right: 10px; width: 280px; padding: 12px; border-radius: 14px; background: rgba(28, 30, 34, 0.96); color: #eee; font: 15px/1.3 -apple-system, "Helvetica Neue", Arial, sans-serif; z-index: 10; display: none; }
+  #panel { position: fixed; top: 64px; right: 10px; width: 280px; padding: 12px; border-radius: 14px; background: rgba(19, 19, 18, 0.97); color: #eee; font: 15px/1.3 -apple-system, "Helvetica Neue", Arial, sans-serif; z-index: 10; display: none; }
   #panel.open { display: block; }
   #panel .row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
   #panel .row:last-child { margin-bottom: 0; }
   #panel .row span { flex: 1; }
   #panel .row b { min-width: 38px; text-align: center; }
-  #panel button { font: inherit; color: #fff; background: #3a3f48; border: 0; border-radius: 9px; padding: 9px 12px; }
+  #panel button { font: inherit; color: #fff; background: #2c2c2b; border: 0; border-radius: 9px; padding: 9px 12px; }
   #panel .row button.w { flex: 1; }
   #toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); padding: 8px 18px; border-radius: 99px; background: rgba(255, 255, 255, 0.16); color: #fff; font: 600 18px -apple-system, "Helvetica Neue", Arial, sans-serif; opacity: 0; transition: opacity 0.25s; pointer-events: none; z-index: 10; }
   #toast.show { opacity: 1; }
   #dot { position: fixed; left: 10px; bottom: 10px; width: 10px; height: 10px; border-radius: 50%; background: #e33; opacity: 0.6; z-index: 10; }
-  #dot.ok { background: #3ddc84; }
+  #dot.ok { background: #1db954; }
   .preview #gear, .preview #panel, .preview #toast, .preview #dot { display: none; }
 </style>
 </head>

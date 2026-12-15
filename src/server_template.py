@@ -200,10 +200,10 @@ LOGIN_HTML = r'''<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prompteur : code</title>
 <style>
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#101215;color:#e9ebee;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0e0e0d;color:#edebe6;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 form{display:flex;flex-direction:column;gap:12px;width:260px}
-input,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #2b3037;background:#1f2329;color:#e9ebee}
-button{background:#4f9dff;border-color:#4f9dff;color:#06121f;font-weight:650}
+input,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #2c2c2a;background:#181817;color:#edebe6}
+button{background:#b23a1e;border-color:#b23a1e;color:#fff;font-weight:650}
 </style></head><body>
 <form onsubmit="location.search='?pin='+encodeURIComponent(this.p.value);return false">
 <div>Code d'acces du prompteur</div>

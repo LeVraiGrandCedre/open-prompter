@@ -28,8 +28,8 @@ Les réglages et le texte sont conservés dans `prompteur-etat.json`, à côté 
 
 ## Écrire
 
-- Une ligne `## Titre` devient une **section** : elle s'affiche en bleu sur la tablette et on peut y sauter depuis le poste maître.
-- Une ligne `[entre crochets]` est une **indication** : elle s'affiche en jaune et plus petit, et n'est pas comptée dans la durée.
+- Une ligne `## Titre` devient une **section** : elle s'affiche en gris, en majuscules, sur la tablette et on peut y sauter depuis le poste maître.
+- Une ligne `[entre crochets]` est une **indication** : elle s'affiche en rouge brique et plus petit, et n'est pas comptée dans la durée.
 
 ## Piloter
 

@@ -199,15 +199,15 @@ EDITOR_HTML = r'''<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prompteur : poste maître</title>
 <style>
-  :root { --bg:#101215; --panel:#171a1f; --card:#1f2329; --line:#2b3037; --txt:#e9ebee; --mut:#98a0aa; --acc:#4f9dff; --ok:#3ddc84; --warn:#ffb020; --bad:#ff6b6b; }
+  :root { --bg:#0e0e0d; --panel:#131312; --card:#181817; --line:#2c2c2a; --txt:#edebe6; --mut:#a3a6ad; --acc:#b23a1e; --ok:#1db954; --warn:#d9a04a; --bad:#e0583a; }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
   body { background: var(--bg); color: var(--txt); font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; flex-direction: column; }
   header { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
   h1 { font-size: 16px; margin: 0 6px 0 0; font-weight: 700; letter-spacing: .02em; }
   .pill { font-size: 12.5px; padding: 3px 10px; border-radius: 99px; background: var(--card); color: var(--mut); border: 1px solid var(--line); white-space: nowrap; }
-  .pill.ok { color: var(--ok); border-color: rgba(61,220,132,.35); }
-  .pill.bad { color: var(--bad); border-color: rgba(255,107,107,.4); }
+  .pill.ok { color: var(--ok); border-color: rgba(29,185,84,.4); }
+  .pill.bad { color: var(--bad); border-color: rgba(224,88,58,.45); }
   .grow { flex: 1; }
   .mut { color: var(--mut); font-size: 13px; }
   #urls a { color: var(--acc); font-size: 13px; margin-left: 10px; text-decoration: none; }
@@ -220,15 +220,15 @@ EDITOR_HTML = r'''<!doctype html>
   aside { width: 330px; padding: 14px; background: var(--panel); border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 11px; }
   .card h2 { margin: 0; font-size: 11.5px; font-weight: 650; text-transform: uppercase; letter-spacing: .09em; color: var(--mut); }
-  button, select { font: inherit; color: var(--txt); background: #2a2f37; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; cursor: pointer; }
-  button:hover, select:hover { background: #343a44; }
+  button, select { font: inherit; color: var(--txt); background: #222221; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; cursor: pointer; }
+  button:hover, select:hover { background: #2c2c2b; }
   button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
-  button.big { font-size: 18px; font-weight: 700; padding: 15px; background: var(--acc); border-color: var(--acc); color: #06121f; }
-  button.big:hover { background: #6cb0ff; }
+  button.big { font-size: 18px; font-weight: 700; padding: 15px; background: var(--acc); border-color: var(--acc); color: #fff; }
+  button.big:hover { background: #c9452a; border-color: #c9452a; }
   button.big.on { background: var(--warn); border-color: var(--warn); }
   button.small { font-size: 13px; padding: 9px 8px; touch-action: none; user-select: none; }
   select:disabled { opacity: .55; cursor: default; }
-  button.small.on { background: var(--acc); border-color: var(--acc); color: #06121f; }
+  button.small.on { background: var(--acc); border-color: var(--acc); color: #fff; }
   .row2 { display: flex; gap: 8px; }
   .row2 > * { flex: 1; min-width: 0; }
   .pv { position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 10px; background: #000; border: 1px solid var(--line); flex: none; }
@@ -246,7 +246,7 @@ EDITOR_HTML = r'''<!doctype html>
   details { font-size: 13px; color: var(--mut); }
   details summary { cursor: pointer; color: var(--txt); }
   details p { margin: 8px 0 0; }
-  code { background: #2a2f37; padding: 1px 5px; border-radius: 4px; font-size: 12px; color: var(--txt); }
+  code { background: #222221; padding: 1px 5px; border-radius: 4px; font-size: 12px; color: var(--txt); }
   @media (max-width: 860px) { main { flex-direction: column; } aside { width: auto; border-left: 0; border-top: 1px solid var(--line); } textarea { min-height: 40vh; } }
 </style>
 </head>
@@ -627,27 +627,27 @@ PROMPTER_HTML = r'''<!doctype html>
   #scroller { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
   #text { margin: 0 auto; color: #fff; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-weight: 600; line-height: 1.35; font-size: var(--fs); }
   .l { white-space: pre-wrap; overflow-wrap: break-word; min-height: 1.35em; }
-  .cue { color: #ffd54a; font-size: 0.55em; font-weight: 500; line-height: 2.454545; }
-  .sec { color: #7cc4ff; font-size: 0.5em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; line-height: 2.7; }
+  .cue { color: #e0583a; font-size: 0.55em; font-weight: 500; line-height: 2.454545; }
+  .sec { color: #a3a6ad; font-size: 0.5em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; line-height: 2.7; }
   #band { position: absolute; left: 0; right: 0; top: 35vh; height: calc(var(--fs) * 1.35); background: rgba(255, 255, 255, 0.07); pointer-events: none; }
   #band::before, #band::after { content: ''; position: absolute; top: 50%; margin-top: -14px; border: 14px solid transparent; }
-  #band::before { left: 0; border-left-color: #ff4d4d; }
-  #band::after { right: 0; border-right-color: #ff4d4d; }
+  #band::before { left: 0; border-left-color: #e0583a; }
+  #band::after { right: 0; border-right-color: #e0583a; }
   #cd { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 700 34vmin/1 -apple-system, "Helvetica Neue", Arial, sans-serif; color: #fff; text-shadow: 0 0 40px rgba(0, 0, 0, 0.9); opacity: 0; transition: opacity 0.12s; pointer-events: none; }
   #cd.show { opacity: 0.92; }
   #gear { position: fixed; top: 10px; right: 10px; width: 46px; height: 46px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.12); color: #fff; font-size: 24px; opacity: 0.35; z-index: 10; }
-  #panel { position: fixed; top: 64px; right: 10px; width: 280px; padding: 12px; border-radius: 14px; background: rgba(28, 30, 34, 0.96); color: #eee; font: 15px/1.3 -apple-system, "Helvetica Neue", Arial, sans-serif; z-index: 10; display: none; }
+  #panel { position: fixed; top: 64px; right: 10px; width: 280px; padding: 12px; border-radius: 14px; background: rgba(19, 19, 18, 0.97); color: #eee; font: 15px/1.3 -apple-system, "Helvetica Neue", Arial, sans-serif; z-index: 10; display: none; }
   #panel.open { display: block; }
   #panel .row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
   #panel .row:last-child { margin-bottom: 0; }
   #panel .row span { flex: 1; }
   #panel .row b { min-width: 38px; text-align: center; }
-  #panel button { font: inherit; color: #fff; background: #3a3f48; border: 0; border-radius: 9px; padding: 9px 12px; }
+  #panel button { font: inherit; color: #fff; background: #2c2c2b; border: 0; border-radius: 9px; padding: 9px 12px; }
   #panel .row button.w { flex: 1; }
   #toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); padding: 8px 18px; border-radius: 99px; background: rgba(255, 255, 255, 0.16); color: #fff; font: 600 18px -apple-system, "Helvetica Neue", Arial, sans-serif; opacity: 0; transition: opacity 0.25s; pointer-events: none; z-index: 10; }
   #toast.show { opacity: 1; }
   #dot { position: fixed; left: 10px; bottom: 10px; width: 10px; height: 10px; border-radius: 50%; background: #e33; opacity: 0.6; z-index: 10; }
-  #dot.ok { background: #3ddc84; }
+  #dot.ok { background: #1db954; }
   .preview #gear, .preview #panel, .preview #toast, .preview #dot { display: none; }
 </style>
 </head>
@@ -967,10 +967,10 @@ LOGIN_HTML = r'''<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prompteur : code</title>
 <style>
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#101215;color:#e9ebee;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0e0e0d;color:#edebe6;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 form{display:flex;flex-direction:column;gap:12px;width:260px}
-input,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #2b3037;background:#1f2329;color:#e9ebee}
-button{background:#4f9dff;border-color:#4f9dff;color:#06121f;font-weight:650}
+input,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #2c2c2a;background:#181817;color:#edebe6}
+button{background:#b23a1e;border-color:#b23a1e;color:#fff;font-weight:650}
 </style></head><body>
 <form onsubmit="location.search='?pin='+encodeURIComponent(this.p.value);return false">
 <div>Code d'acces du prompteur</div>
